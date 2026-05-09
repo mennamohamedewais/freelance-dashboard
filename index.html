@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة تحكم الفريلانس</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">
+      ◈ <span>فريلانس Pro</span>
+    </div>
+    <button class="nav-item active">
+      <span class="nav-icon">▦</span> الرئيسية
+    </button>
+    <button class="nav-item">
+      <span class="nav-icon">◑</span> المشاريع
+    </button>
+    <button class="nav-item">
+      <span class="nav-icon">◎</span> العملاء
+    </button>
+    <button class="nav-item">
+      <span class="nav-icon">◈</span> الفواتير
+    </button>
+    <button class="nav-item">
+      <span class="nav-icon">◷</span> الوقت
+    </button>
+    <button class="nav-item" style="margin-top:auto; color:#ff6584">
+      <span class="nav-icon">⊗</span> الإعدادات
+    </button>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <div class="page-header">
+      <h1 class="page-title">مرحباً، <span>Ahmed!</span> 👋</h1>
+      <div class="date-badge" id="dateDisplay"></div>
+    </div>
+
+    <!-- STATS CARDS -->
+    <div class="stats-grid">
+      <div class="stat-card c1">
+        <div class="stat-label">إجمالي الإيرادات</div>
+        <div class="stat-value">{{ "{:,}".format(summary.total_revenue) }}</div>
+        <div class="stat-sub">جنيه مصري</div>
+        <div class="stat-icon">💰</div>
+      </div>
+      <div class="stat-card c2">
+        <div class="stat-label">المشاريع المكتملة</div>
+        <div class="stat-value">{{ summary.completed_projects }}</div>
+        <div class="stat-sub">من {{ summary.total_projects }} مشروع — {{ summary.completion_rate }}%</div>
+        <div class="stat-icon">✅</div>
+      </div>
+      <div class="stat-card c3">
+        <div class="stat-label">مشاريع جارية</div>
+        <div class="stat-value">{{ summary.active_projects }}</div>
+        <div class="stat-sub">{{ "{:,}".format(summary.pending_revenue) }} ج متوقعة</div>
+        <div class="stat-icon">⚡</div>
+      </div>
+      <div class="stat-card c4">
+        <div class="stat-label">متوسط الساعة</div>
+        <div class="stat-value">{{ summary.avg_hourly }}</div>
+        <div class="stat-sub">جنيه / ساعة — {{ summary.total_hours }} ساعة إجمالي</div>
+        <div class="stat-icon">⏱</div>
+      </div>
+    </div>
+
+    <!-- CHARTS -->
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-title">الإيرادات الشهرية</div>
+        <canvas id="monthlyChart" height="120"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">توزيع التخصصات</div>
+        <canvas id="categoryChart" height="200"></canvas>
+      </div>
+    </div>
+
+    <!-- PROJECTS TABLE -->
+    <div class="table-card">
+      <div class="chart-title">آخر المشاريع</div>
+      <table>
+        <thead>
+          <tr>
+            <th>اسم المشروع</th>
+            <th>العميل</th>
+            <th>التخصص</th>
+            <th>الحالة</th>
+            <th>الإيرادات</th>
+            <th>الساعات</th>
+          </tr>
+        </thead>
+        <tbody id="projectsBody">
+          <tr><td colspan="6" style="text-align:center; color:#8b8fa8; padding:20px">جاري التحميل...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- BOTTOM GRID -->
+    <div class="bottom-grid">
+      <div class="chart-card">
+        <div class="chart-title">أفضل العملاء</div>
+        <div id="clientsList"></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">ملخص الأداء</div>
+        <div style="display:flex; flex-direction:column; gap:18px; margin-top:8px">
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:8px">
+              <span>نسبة الإنجاز</span>
+              <span style="color:#43e97b; font-weight:600">{{ summary.completion_rate }}%</span>
+            </div>
+            <div class="bar-track" style="height:8px">
+              <div class="bar-fill" style="width:{{ summary.completion_rate }}%"></div>
+            </div>
+          </div>
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:8px">
+              <span>هدف الشهر</span>
+              <span style="color:#6c63ff; font-weight:600">75%</span>
+            </div>
+            <div class="bar-track" style="height:8px">
+              <div class="bar-fill" style="width:75%; background:linear-gradient(90deg,#6c63ff,#00d4ff)"></div>
+            </div>
+          </div>
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:8px">
+              <span>رضا العملاء</span>
+              <span style="color:#f9a825; font-weight:600">92%</span>
+            </div>
+            <div class="bar-track" style="height:8px">
+              <div class="bar-fill" style="width:92%; background:linear-gradient(90deg,#f9a825,#ff6584)"></div>
+            </div>
+          </div>
+          <div style="margin-top:8px; padding:16px; background:#1c1f33; border-radius:12px; border:1px solid #ffffff12">
+            <div style="font-size:12px; color:#8b8fa8; margin-bottom:4px">إيرادات متوقعة (جارية)</div>
+            <div style="font-size:22px; font-weight:700; color:#ff6584">{{ "{:,}".format(summary.pending_revenue) }} ج</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script src="{{ url_for('static', filename='chart.js') }}"></script>
+<script>
+  document.getElementById('dateDisplay').textContent = new Date().toLocaleDateString('ar-EG', {
+    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+  });
+</script>
+
+</body>
+</html>
